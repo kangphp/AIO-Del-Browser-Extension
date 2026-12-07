@@ -1,0 +1,58 @@
+name: Portfolio validation
+on:
+  pull_request:
+  push:
+    branches: [ci/portfolio-validation]
+permissions:
+  contents: read
+concurrency:
+  group: portfolio-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  secret-scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
+        with:
+          go-version: '1.24.x'
+          cache: false
+      - name: Scan Git history (redacted)
+        run: |
+          go install github.com/zricethezav/gitleaks/v8@v8.28.0
+          "$(go env GOPATH)/bin/gitleaks" git --redact=100 --no-banner .
+  extension-validation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: JavaScript syntax check
+        run: |
+          node --check background.js
+          node --check popup.js
+          node --check content.js
+      - name: Validate manifest and referenced entry points
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          m = json.loads(Path('manifest.json').read_text())
+          assert m['manifest_version'] == 3
+          assert Path(m['background']['service_worker']).is_file()
+          assert Path(m['action']['default_popup']).is_file()
+          for p in m.get('icons', {}).values():
+              assert Path(p).is_file(), p
+          PY
+      - name: Check dependency inventory
+        run: |
+          if test -f package.json || test -f package-lock.json; then
+            echo 'Dependency manifest added; configure package audit before proceeding.'
+            exit 1
+          fi
+          echo 'No npm manifest: no npm dependency scan applicable.'
