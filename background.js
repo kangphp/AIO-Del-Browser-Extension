@@ -22,7 +22,7 @@ const CONFIG = {
     iconUrl: '/icons/icon128.png',
     clickAction: 'openAnnouncements'
   },
-  debug: true
+  debug: false
 };
 
 // ======================================================================
@@ -96,7 +96,7 @@ function saveToStorage(data) {
   return new Promise((resolve) => {
     chrome.storage.local.set(data, () => {
       if (CONFIG.debug && !data.debugLogs) { // Don't log debugLogs to avoid recursion
-        console.log('Data tersimpan:', data);
+        // Do not log storage payloads.
       }
       resolve(true);
     });
@@ -485,7 +485,7 @@ function extractAnnouncementsFromPage() {
   
   // Run extraction function
   const announcements = extractAnnouncements();
-  console.table(announcements);
+  // Do not log announcement contents.
   
   // Return results
   return { announcements, pageTitle: document.title };
