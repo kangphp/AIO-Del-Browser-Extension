@@ -1,62 +1,51 @@
-# All in One Del Student Helper
+# AIO Del Browser Extension
 
-A lightweight browser extension that helps students of Del Institute of Technology with campus-related tasks, including automatic CIS login, announcement notifications, and more.
+A student productivity project exploring browser extension workflows, campus announcement notifications and user-initiated session assistance for the Del campus information system.
 
-## Features
+> Development prototype. Use only with authorized accounts and in accordance with campus system policies. Do not enter real credentials until the privacy and security review is complete.
 
-- **Automatic CIS Login**: Securely log in to CIS Del without entering credentials each time
-- **Announcement Notifications**: Get real-time notifications for new CIS announcements
-- **Background Checking**: Periodically checks for new announcements even when browser is idle
-- **Simple Interface**: Clean, intuitive popup UI with tabbed navigation
-- **Customizable Settings**: Adjust check intervals to your preference
+## Architecture
 
-## Installation
-
-### Chrome/Edge
-1. Download the latest release from the [Releases page](https://github.com/kangphp/AIO-Del-Browser-Extension/releases)
-2. Open Chrome/Edge and navigate to `chrome://extensions/`
-3. Enable "Developer mode" (top right)
-4. Click "Load unpacked" and select the extracted extension folder
-
-### Firefox
-1. Download the Firefox version from the [Releases page](https://github.com/kangphp/AIO-Del-Browser-Extension/releases)
-2. Open Firefox and go to `about:debugging#/runtime/this-firefox`
-3. Click "Load Temporary Add-on" and select the downloaded .zip file
-
-## Usage
-
-1. Click the extension icon in your browser toolbar
-2. Enter your CIS credentials on the first use
-3. The extension will automatically check for announcements based on your settings
-4. Click on notifications to view full announcements
-
-# Clone the repository
-git clone https://github.com/kangphp/AIO-Del-Browser-Extension.git
-
-# Navigate to project directory
+```mermaid
+flowchart LR
+  P[Popup UI] --> B[Background service worker]
+  P --> S[(Extension local storage)]
+  B --> S
+  A[Browser alarms] --> B
+  B --> C[Authorized campus service]
+  B --> N[Browser notifications]
 ```
-cd AIO-Del-Browser-Extension
-```
-<!-- # Load the extension in developer mode in your browser -->
-<!-- ``` -->
 
-## Tech Stack
+The Manifest V3 configuration registers a background service worker and popup. The source also includes a separate diagnostic content script; it is not registered as a manifest content script.
 
-- JavaScript
-- HTML/CSS
-- Chrome Extension API
-- Firefox WebExtension API
+| File | Responsibility |
+| --- | --- |
+| [manifest.json](manifest.json) | Browser permissions and entry points |
+| [popup.html](popup.html), [popup.js](popup.js) | Settings and user interface |
+| [background.js](background.js) | Background scheduling, storage and notification logic |
+| [content.js](content.js) | Diagnostic page parsing |
+| [css/style.css](css/style.css) | UI styling |
 
-## Contributing
+## Local inspection and demo
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+1. Clone the repository.
+2. Review the manifest permissions, storage and logging code before loading the extension.
+3. In a disposable Chromium browser profile, open the extension management page, enable developer mode and load the repository directory as an unpacked extension.
+4. Inspect the popup and background service worker using browser developer tools. Keep any demonstration offline or use a controlled mock environment; do not connect to a real campus account during portfolio review.
+5. Remove the extension and clear its local data after the demonstration.
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+The repository uses Chrome extension APIs; Firefox compatibility is not verified.
+
+## Portfolio presentation
+
+Demonstrate the popup/settings UI, explain event-driven background processing and notification flow, and describe how permissions and local data should be minimized. Use mock announcements and synthetic screenshots instead of real student information.
+
+## Privacy and readiness
+
+Credential handling and diagnostic logging require hardening before real-world use. Review permission minimization, data retention, error handling and background scheduling. No claim of secure credential storage, production readiness or official campus endorsement is made.
+
+Static review covered the manifest, popup script, background script and diagnostic content script. Browser compatibility, runtime behavior and live integration were not tested.
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+See [LICENSE](LICENSE).
