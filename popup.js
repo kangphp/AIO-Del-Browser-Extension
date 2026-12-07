@@ -77,15 +77,14 @@ function setupLoginForm() {
   const passwordInput = document.getElementById('password');
   const loginStatus = document.getElementById('login-status');
 
+  // Remove legacy persisted password; retain only username and session status.
+  chrome.storage.local.remove('password');
   // Load saved username if any
-  chrome.storage.local.get(['username', 'password', 'isLoggedIn'], function(data) {
+  chrome.storage.local.get(['username', 'isLoggedIn'], function(data) {
     if (data.username) {
       usernameInput.value = data.username;
     }
 
-    if (data.password) {
-      passwordInput.value = data.password;
-    }
 
     if (data.isLoggedIn) {
       loginStatus.textContent = 'Status: Anda sudah login';
